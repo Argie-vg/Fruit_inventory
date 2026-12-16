@@ -1,0 +1,610 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7f4">
+  <title>Fruit Vault — Blox Fruits tracker</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f6f7f4;
+      --surface: #fff;
+      --ink: #20251f;
+      --muted: #7b827a;
+      --line: #e8ebe5;
+      --green: #2f704e;
+      --green-dark: #24583d;
+      --green-pale: #edf5ef;
+      --orange: #e4a95c;
+      --shadow: 0 12px 35px rgba(32, 47, 36, .055);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 320px; background: var(--bg); color: var(--ink); }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    .app { max-width: 1180px; margin: auto; padding: 28px 30px 60px; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-bottom: 48px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 14px; background: var(--green); color: white; font-size: 22px; }
+    .brand-name { font-size: 15px; font-weight: 750; letter-spacing: -.025em; }
+    .brand-caption { margin-top: 2px; color: var(--muted); font-size: 11px; letter-spacing: .07em; text-transform: uppercase; }
+    .save-label { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 12px; }
+    .save-dot { width: 7px; height: 7px; border-radius: 50%; background: #64a979; }
+    .intro { display: flex; justify-content: space-between; align-items: end; gap: 24px; margin-bottom: 26px; }
+    .eyebrow { color: var(--green); font-size: 11px; font-weight: 750; letter-spacing: .13em; text-transform: uppercase; }
+    h1 { margin: 8px 0 7px; font-size: clamp(30px, 4vw, 40px); letter-spacing: -.055em; line-height: 1.1; }
+    .intro p { margin: 0; color: var(--muted); font-size: 14px; }
+    .button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 10px; padding: 11px 15px; font-weight: 650; font-size: 13px; transition: background .15s, transform .15s; }
+    .button:hover { transform: translateY(-1px); }
+    .button-primary { background: var(--green); color: white; }
+    .button-primary:hover { background: var(--green-dark); }
+    .button-secondary { border: 1px solid var(--line); background: white; color: var(--ink); }
+    .button-secondary:hover { background: #f7f9f6; }
+    .button-danger { color: #a44040; background: #fff5f4; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 28px; }
+    .stat { display: flex; align-items: center; gap: 14px; padding: 19px 21px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+    .stat-icon { display: grid; place-items: center; flex: 0 0 42px; height: 42px; border-radius: 12px; background: var(--green-pale); font-size: 19px; }
+    .stat-label { color: var(--muted); font-size: 12px; }
+    .stat-value { margin-top: 3px; font-size: 23px; font-weight: 750; letter-spacing: -.04em; }
+    .section-heading { display: flex; justify-content: space-between; align-items: center; margin: 30px 0 14px; }
+    .section-heading h2 { margin: 0; font-size: 17px; letter-spacing: -.025em; }
+    .section-heading p { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+    .account-list { display: flex; flex-wrap: wrap; gap: 10px; }
+    .account-card { display: flex; align-items: center; gap: 11px; min-width: 190px; padding: 12px 15px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); text-align: left; transition: border .15s, box-shadow .15s; }
+    .account-card:hover { border-color: #b8cdbd; }
+    .account-card.active { border-color: var(--green); box-shadow: 0 0 0 2px rgba(47, 112, 78, .08); }
+    .avatar { display: grid; place-items: center; width: 36px; height: 36px; flex: 0 0 36px; border-radius: 11px; background: #f1e9db; color: #86633a; font-size: 14px; font-weight: 750; }
+    .account-card:nth-child(3n + 2) .avatar { background: #e8edf4; color: #526b8b; }
+    .account-card:nth-child(3n) .avatar { background: #f3e8ec; color: #946070; }
+    .account-info { min-width: 0; flex: 1; }
+    .account-name { overflow: hidden; font-size: 13px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+    .account-count { margin-top: 3px; color: var(--muted); font-size: 11px; }
+    .account-actions { display: flex; gap: 5px; margin-left: auto; }
+    .icon-button { display: inline-grid; place-items: center; width: 30px; height: 30px; border: 0; border-radius: 8px; background: transparent; color: #727a72; }
+    .icon-button:hover { background: #f1f3ef; color: var(--ink); }
+    .content-grid { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); gap: 16px; }
+    .panel { overflow: hidden; border: 1px solid var(--line); border-radius: 15px; background: var(--surface); box-shadow: var(--shadow); }
+    .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 18px 20px; border-bottom: 1px solid var(--line); }
+    .panel-title { font-size: 14px; font-weight: 750; }
+    .panel-subtitle { margin-top: 3px; color: var(--muted); font-size: 11px; }
+    .inventory-list { padding: 0 20px; }
+    .fruit-row { display: flex; align-items: center; gap: 11px; min-height: 59px; border-bottom: 1px solid #f0f1ee; }
+    .fruit-row:last-child { border-bottom: 0; }
+    .fruit-emoji { display: grid; place-items: center; width: 34px; height: 34px; flex: 0 0 34px; border-radius: 10px; background: #f5f4ed; font-size: 18px; }
+    .fruit-details { min-width: 0; flex: 1; }
+    .fruit-name { font-size: 12px; font-weight: 680; }
+    .fruit-rarity { margin-top: 3px; color: var(--muted); font-size: 10px; }
+    .quantity { display: flex; align-items: center; gap: 9px; }
+    .qty-button { display: grid; place-items: center; width: 27px; height: 27px; border: 1px solid var(--line); border-radius: 8px; background: white; color: #586258; font-size: 15px; }
+    .qty-button:hover:not(:disabled) { border-color: #9db8a5; color: var(--green); }
+    .qty-button:disabled { cursor: default; opacity: .35; }
+    .qty-number { min-width: 18px; text-align: center; font-size: 12px; font-weight: 700; }
+    .empty { padding: 38px 24px; text-align: center; }
+    .empty-icon { margin-bottom: 10px; font-size: 28px; }
+    .empty strong { display: block; font-size: 13px; }
+    .empty p { margin: 6px auto 15px; max-width: 260px; color: var(--muted); font-size: 12px; line-height: 1.55; }
+    .totals-panel { margin-top: 17px; }
+    .totals-table { width: 100%; border-collapse: collapse; }
+    .totals-table th { padding: 10px 20px; color: var(--muted); font-size: 10px; font-weight: 650; text-align: left; text-transform: uppercase; letter-spacing: .08em; }
+    .totals-table td { padding: 12px 20px; border-top: 1px solid #f0f1ee; font-size: 12px; vertical-align: middle; }
+    .totals-table td:last-child, .totals-table th:last-child { text-align: right; }
+    .total-count { color: var(--green); font-weight: 750; }
+    .account-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+    .chip { display: inline-flex; align-items: center; gap: 4px; padding: 4px 7px; border-radius: 6px; background: #f4f6f3; color: #626a62; font-size: 10px; }
+    .chip b { color: var(--ink); }
+    .table-wrap { overflow-x: auto; }
+    .totals-empty { padding: 22px 20px; color: var(--muted); font-size: 12px; }
+    dialog { width: min(420px, calc(100vw - 32px)); padding: 0; border: 1px solid var(--line); border-radius: 16px; background: white; color: var(--ink); box-shadow: 0 20px 70px rgba(22, 38, 27, .2); }
+    dialog::backdrop { background: rgba(25, 33, 27, .35); backdrop-filter: blur(2px); }
+    .dialog-inner { padding: 23px; }
+    .dialog-head { display: flex; justify-content: space-between; align-items: start; margin-bottom: 19px; }
+    .dialog-head h2 { margin: 0; font-size: 18px; letter-spacing: -.03em; }
+    .dialog-head p { margin: 5px 0 0; color: var(--muted); font-size: 12px; }
+    .field { display: block; margin: 15px 0; color: #535b53; font-size: 12px; font-weight: 650; }
+    .field input, .field select { display: block; width: 100%; margin-top: 7px; padding: 11px 12px; border: 1px solid #dfe4dc; border-radius: 9px; outline: none; background: white; color: var(--ink); font-size: 13px; }
+    .field input:focus, .field select:focus { border-color: #6a9c7a; box-shadow: 0 0 0 3px rgba(47, 112, 78, .1); }
+    .dialog-actions { display: flex; justify-content: end; gap: 8px; margin-top: 20px; }
+    .toast { position: fixed; right: 24px; bottom: 24px; z-index: 5; padding: 11px 15px; border-radius: 10px; background: #253e2e; color: white; box-shadow: var(--shadow); font-size: 12px; opacity: 0; transform: translateY(8px); transition: .2s; pointer-events: none; }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    footer { margin-top: 30px; color: #9aa198; font-size: 11px; text-align: center; }
+    @media (max-width: 760px) {
+      .app { padding: 21px 17px 45px; }
+      header { margin-bottom: 36px; }
+      .stats { gap: 9px; }
+      .stat { gap: 9px; padding: 13px 11px; }
+      .stat-icon { flex-basis: 34px; height: 34px; font-size: 16px; }
+      .stat-value { font-size: 19px; }
+      .content-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 500px) {
+      .intro { align-items: start; flex-direction: column; }
+      .intro .button { width: 100%; }
+      .stats { grid-template-columns: 1fr; }
+      .stat { padding: 11px 13px; }
+      .stat-value { font-size: 18px; }
+      .account-card { min-width: calc(50% - 5px); flex: 1; padding: 10px; gap: 8px; }
+      .account-card .avatar { width: 32px; height: 32px; flex-basis: 32px; }
+      .panel-head { padding: 15px; }
+      .inventory-list { padding: 0 15px; }
+      .totals-table th, .totals-table td { padding-right: 13px; padding-left: 13px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">🍈</div>
+        <div>
+          <div class="brand-name">Fruit Vault</div>
+          <div class="brand-caption">Blox Fruits tracker</div>
+        </div>
+      </div>
+      <div class="save-label"><span class="save-dot"></span> Saved on this device</div>
+    </header>
+
+    <section class="intro">
+      <div>
+        <div class="eyebrow">Your collection</div>
+        <h1>Keep your collection in check.</h1>
+        <p>Track fruits and tradeable items across all your accounts, all in one place.</p>
+      </div>
+      <button class="button button-primary" id="add-account-top" type="button"><span aria-hidden="true">＋</span> Add account</button>
+    </section>
+
+    <section class="stats" aria-label="Collection summary">
+      <div class="stat"><div class="stat-icon" aria-hidden="true">🎒</div><div><div class="stat-label">Total items</div><div class="stat-value" id="stat-items">0</div></div></div>
+      <div class="stat"><div class="stat-icon" aria-hidden="true">👤</div><div><div class="stat-label">Accounts</div><div class="stat-value" id="stat-accounts">0</div></div></div>
+      <div class="stat"><div class="stat-icon" aria-hidden="true">✨</div><div><div class="stat-label">Unique item types</div><div class="stat-value" id="stat-types">0</div></div></div>
+    </section>
+
+    <section>
+      <div class="section-heading">
+        <div><h2>Your accounts</h2><p>Choose an account to see or update its inventory.</p></div>
+        <button class="button button-secondary" id="add-account-inline" type="button">＋ Add account</button>
+      </div>
+      <div class="account-list" id="account-list"></div>
+    </section>
+
+    <section class="content-grid" style="margin-top: 18px">
+      <div class="panel">
+        <div class="panel-head">
+          <div><div class="panel-title" id="inventory-title">Account inventory</div><div class="panel-subtitle" id="inventory-subtitle">Select an account to get started</div></div>
+          <button class="button button-primary" id="add-item-button" type="button" disabled>＋ Add item</button>
+        </div>
+        <div id="inventory-content"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div><div class="panel-title">All-account totals</div><div class="panel-subtitle">Combined tradable item counts across every account</div></div>
+          <span class="eyebrow" style="letter-spacing:.04em" id="totals-types">0 types</span>
+        </div>
+        <div id="totals-content"></div>
+      </div>
+    </section>
+    <footer>Your collection is saved automatically in this browser.</footer>
+  </main>
+
+  <dialog id="account-dialog">
+    <form class="dialog-inner" id="account-form">
+      <div class="dialog-head"><div><h2 id="account-dialog-title">Add an account</h2><p>Keep each game account's collection separate.</p></div><button class="icon-button" type="button" data-close="account-dialog" aria-label="Close">✕</button></div>
+      <label class="field">Account name<input id="account-name-input" maxlength="32" required placeholder="e.g. Main account" autocomplete="off"></label>
+      <div class="dialog-actions"><button class="button button-secondary" type="button" data-close="account-dialog">Cancel</button><button class="button button-primary" type="submit" id="account-submit">Add account</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="item-dialog">
+    <form class="dialog-inner" id="item-form">
+      <div class="dialog-head"><div><h2>Add a tradable item</h2><p id="item-dialog-description">Add an item to this account's inventory.</p></div><button class="icon-button" type="button" data-close="item-dialog" aria-label="Close">✕</button></div>
+      <label class="field">Item<select id="item-select" required></select></label>
+      <label class="field" id="custom-item-field" hidden>Custom item name<input id="custom-item-name" maxlength="60" placeholder="Enter item name" autocomplete="off"></label>
+      <label class="field">Quantity<input id="item-quantity-input" type="number" min="1" max="9999" value="1" required></label>
+      <div class="dialog-actions"><button class="button button-secondary" type="button" data-close="item-dialog">Cancel</button><button class="button button-primary" type="submit">Add to inventory</button></div>
+    </form>
+  </dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = "fruit-vault-blox-fruits-v1";
+      const fruits = [
+        { name: "Rocket", rarity: "Common", emoji: "🚀" },
+        { name: "Spin", rarity: "Common", emoji: "🌀" },
+        { name: "Blade", rarity: "Common", emoji: "🗡️" },
+        { name: "Spring", rarity: "Common", emoji: "🌀" },
+        { name: "Bomb", rarity: "Common", emoji: "💣" },
+        { name: "Smoke", rarity: "Common", emoji: "💨" },
+        { name: "Spike", rarity: "Common", emoji: "🌵" },
+        { name: "Flame", rarity: "Uncommon", emoji: "🔥" },
+        { name: "Falcon", rarity: "Uncommon", emoji: "🦅" },
+        { name: "Ice", rarity: "Uncommon", emoji: "❄️" },
+        { name: "Sand", rarity: "Uncommon", emoji: "🏜️" },
+        { name: "Dark", rarity: "Uncommon", emoji: "🌑" },
+        { name: "Diamond", rarity: "Uncommon", emoji: "💎" },
+        { name: "Light", rarity: "Uncommon", emoji: "☀️" },
+        { name: "Rubber", rarity: "Rare", emoji: "🎈" },
+        { name: "Barrier", rarity: "Rare", emoji: "🛡️" },
+        { name: "Ghost", rarity: "Rare", emoji: "👻" },
+        { name: "Magma", rarity: "Rare", emoji: "🌋" },
+        { name: "Quake", rarity: "Legendary", emoji: "🌊" },
+        { name: "Buddha", rarity: "Legendary", emoji: "🧘" },
+        { name: "Love", rarity: "Legendary", emoji: "💖" },
+        { name: "Spider", rarity: "Legendary", emoji: "🕸️" },
+        { name: "Sound", rarity: "Legendary", emoji: "🎵" },
+        { name: "Phoenix", rarity: "Legendary", emoji: "🪽" },
+        { name: "Portal", rarity: "Legendary", emoji: "🌀" },
+        { name: "Rumble", rarity: "Legendary", emoji: "⚡" },
+        { name: "Pain", rarity: "Legendary", emoji: "💥" },
+        { name: "Blizzard", rarity: "Legendary", emoji: "🌨️" },
+        { name: "Gravity", rarity: "Mythical", emoji: "🪐" },
+        { name: "Mammoth", rarity: "Mythical", emoji: "🦣" },
+        { name: "T-Rex", rarity: "Mythical", emoji: "🦖" },
+        { name: "Dough", rarity: "Mythical", emoji: "🍩" },
+        { name: "Shadow", rarity: "Mythical", emoji: "🌘" },
+        { name: "Venom", rarity: "Mythical", emoji: "🐍" },
+        { name: "Control", rarity: "Mythical", emoji: "🎛️" },
+        { name: "Spirit", rarity: "Mythical", emoji: "👻" },
+        { name: "Dragon", rarity: "Mythical", emoji: "🐉" },
+        { name: "Leopard", rarity: "Mythical", emoji: "🐆" },
+        { name: "Kitsune", rarity: "Mythical", emoji: "🦊" },
+        { name: "Yeti", rarity: "Mythical", emoji: "⛄" },
+        { name: "Gas", rarity: "Mythical", emoji: "🫧" }
+      ];
+
+      const gamepasses = [
+        { name: "2x Money", emoji: "💰" },
+        { name: "2x Mastery", emoji: "📈" },
+        { name: "Fruit Notifier", emoji: "🔔" },
+        { name: "Fast Boats", emoji: "🚤" },
+        { name: "Dark Blade", emoji: "⚔️" },
+        { name: "Fruit Storage", emoji: "📦" },
+        { name: "2x Boss Drops", emoji: "🎁" }
+      ];
+      const builtInItems = [
+        ...fruits.map(fruit => ({
+          id: `fruit:${fruit.name}`, name: fruit.name, category: "Physical fruit",
+          emoji: fruit.emoji, detail: fruit.rarity
+        })),
+        ...fruits.map(fruit => ({
+          id: `perm:${fruit.name}`, name: `Permanent ${fruit.name}`, category: "Permanent fruit",
+          emoji: fruit.emoji, detail: "Permanent"
+        })),
+        ...gamepasses.map(pass => ({
+          id: `pass:${pass.name}`, name: pass.name, category: "Game pass",
+          emoji: pass.emoji, detail: "Tradeable"
+        }))
+      ];
+      const builtInById = new Map(builtInItems.map(item => [item.id, item]));
+      const accountList = document.getElementById("account-list");
+      const inventoryContent = document.getElementById("inventory-content");
+      const totalsContent = document.getElementById("totals-content");
+      const accountDialog = document.getElementById("account-dialog");
+      const itemDialog = document.getElementById("item-dialog");
+      const accountForm = document.getElementById("account-form");
+      const itemForm = document.getElementById("item-form");
+      const accountNameInput = document.getElementById("account-name-input");
+      const itemSelect = document.getElementById("item-select");
+      const customItemField = document.getElementById("custom-item-field");
+      const customItemName = document.getElementById("custom-item-name");
+      const toast = document.getElementById("toast");
+      let state = loadState();
+      let editingAccountId = null;
+      let toastTimer;
+
+      function loadState() {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"accounts":[]}');
+          if (!parsed || !Array.isArray(parsed.accounts)) throw new Error("Stored collection has an invalid format.");
+          const customItems = Array.isArray(parsed.customItems) ? parsed.customItems.filter(item =>
+            item && typeof item.id === "string" && item.id.startsWith("custom:") &&
+            typeof item.name === "string" && item.name.trim()
+          ).map(item => ({
+            id: item.id,
+            name: item.name.trim().slice(0, 60),
+            category: "Other tradable",
+            emoji: "📦",
+            detail: "Custom item"
+          })) : [];
+          const validIds = new Set([...builtInById.keys(), ...customItems.map(item => item.id)]);
+          const accounts = parsed.accounts.filter(account =>
+            account && typeof account.id === "string" && typeof account.name === "string"
+          ).map(account => {
+            const inventory = {};
+            if (account.inventory && typeof account.inventory === "object" && !Array.isArray(account.inventory)) {
+              Object.entries(account.inventory).forEach(([id, count]) => {
+                if (validIds.has(id) && Number.isSafeInteger(count) && count > 0) inventory[id] = count;
+              });
+            } else if (account.fruits && typeof account.fruits === "object" && !Array.isArray(account.fruits)) {
+              Object.entries(account.fruits).forEach(([name, count]) => {
+                const id = `fruit:${name}`;
+                if (builtInById.has(id) && Number.isSafeInteger(count) && count > 0) inventory[id] = count;
+              });
+            }
+            return { id: account.id, name: account.name.slice(0, 32), inventory };
+          });
+          return { accounts, customItems, selectedId: parsed.selectedId };
+        } catch (error) {
+          console.error("Could not load Fruit Vault data:", error);
+          return { accounts: [] };
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (error) {
+          console.error("Could not save Fruit Vault data:", error);
+          showToast("Couldn't save changes. Check browser storage.");
+        }
+      }
+
+      function selectedAccount() {
+        return state.accounts.find(account => account.id === state.selectedId) || null;
+      }
+
+      function getItem(id) {
+        return builtInById.get(id) || state.customItems.find(item => item.id === id) || null;
+      }
+
+      function totalFor(account) {
+        return Object.values(account.inventory).reduce((sum, count) => sum + count, 0);
+      }
+
+      function allTotals() {
+        const totals = new Map();
+        state.accounts.forEach(account => {
+          Object.entries(account.inventory).forEach(([id, count]) => {
+            if (!totals.has(id)) totals.set(id, { count: 0, accounts: [] });
+            const entry = totals.get(id);
+            entry.count += count;
+            entry.accounts.push({ name: account.name, count });
+          });
+        });
+        return [...totals.entries()].sort((a, b) => b[1].count - a[1].count || getItem(a[0]).name.localeCompare(getItem(b[0]).name));
+      }
+
+      function escapeHtml(value) {
+        return String(value).replace(/[&<>"']/g, char => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        })[char]);
+      }
+
+      function render() {
+        const account = selectedAccount();
+        if (!account && state.accounts.length) state.selectedId = state.accounts[0].id;
+        const activeAccount = selectedAccount();
+        const totals = allTotals();
+        document.getElementById("stat-items").textContent = state.accounts.reduce((sum, item) => sum + totalFor(item), 0).toLocaleString();
+        document.getElementById("stat-accounts").textContent = state.accounts.length.toLocaleString();
+        document.getElementById("stat-types").textContent = totals.length.toLocaleString();
+        document.getElementById("totals-types").textContent = `${totals.length} ${totals.length === 1 ? "type" : "types"}`;
+        document.getElementById("inventory-title").textContent = activeAccount ? `${activeAccount.name}'s inventory` : "Account inventory";
+        document.getElementById("inventory-subtitle").textContent = activeAccount
+          ? `${totalFor(activeAccount).toLocaleString()} ${totalFor(activeAccount) === 1 ? "item" : "items"} in this account`
+          : "Select an account to get started";
+        document.getElementById("add-item-button").disabled = !activeAccount;
+        renderAccounts();
+        renderInventory(activeAccount);
+        renderTotals(totals);
+        saveState();
+      }
+
+      function renderAccounts() {
+        if (!state.accounts.length) {
+          accountList.innerHTML = '<div class="empty" style="width:100%;padding:22px;border:1px dashed #dce2da;border-radius:12px;background:rgba(255,255,255,.55)"><strong>No accounts yet</strong><p>Add your first account to start tracking its fruits.</p><button class="button button-primary" type="button" data-action="add-account">＋ Add your first account</button></div>';
+          return;
+        }
+        accountList.innerHTML = state.accounts.map(account => `
+          <div class="account-card ${account.id === state.selectedId ? "active" : ""}" data-select-account="${escapeHtml(account.id)}" tabindex="0" role="button" aria-pressed="${account.id === state.selectedId}">
+            <div class="avatar" aria-hidden="true">${escapeHtml(account.name.trim().charAt(0).toUpperCase() || "?")}</div>
+            <div class="account-info"><div class="account-name">${escapeHtml(account.name)}</div><div class="account-count">${totalFor(account)} ${totalFor(account) === 1 ? "item" : "items"}</div></div>
+            <div class="account-actions">
+              <button class="icon-button" type="button" data-action="edit-account" data-id="${escapeHtml(account.id)}" aria-label="Rename ${escapeHtml(account.name)}" title="Rename">✎</button>
+              <button class="icon-button" type="button" data-action="delete-account" data-id="${escapeHtml(account.id)}" aria-label="Delete ${escapeHtml(account.name)}" title="Delete">×</button>
+            </div>
+          </div>`).join("");
+      }
+
+      function renderInventory(account) {
+        if (!account) {
+          inventoryContent.innerHTML = '<div class="empty"><div class="empty-icon" aria-hidden="true">🎒</div><strong>Your inventory starts here</strong><p>Create or select an account, then add the fruits and tradeable items you have.</p><button class="button button-secondary" type="button" data-action="add-account">＋ Add account</button></div>';
+          return;
+        }
+        const categoryOrder = ["Physical fruit", "Permanent fruit", "Game pass", "Other tradable"];
+        const entries = Object.entries(account.inventory).sort((a, b) => {
+          const itemA = getItem(a[0]);
+          const itemB = getItem(b[0]);
+          return categoryOrder.indexOf(itemA.category) - categoryOrder.indexOf(itemB.category) ||
+            itemA.name.localeCompare(itemB.name);
+        });
+        if (!entries.length) {
+          inventoryContent.innerHTML = '<div class="empty"><div class="empty-icon" aria-hidden="true">🧺</div><strong>No items in this account yet</strong><p>Add physical fruits, permanent fruits, game passes, or another tradable item.</p><button class="button button-secondary" type="button" data-action="add-item">＋ Add an item</button></div>';
+          return;
+        }
+        inventoryContent.innerHTML = `<div class="inventory-list">${entries.map(([id, count]) => {
+          const item = getItem(id);
+          return `<div class="fruit-row">
+            <div class="fruit-emoji" aria-hidden="true">${item.emoji}</div>
+            <div class="fruit-details"><div class="fruit-name">${escapeHtml(item.name)}</div><div class="fruit-rarity">${escapeHtml(item.category)} · ${escapeHtml(item.detail)}</div></div>
+            <div class="quantity">
+              <button class="qty-button" type="button" data-action="decrement" data-item-id="${escapeHtml(id)}" aria-label="Remove one ${escapeHtml(item.name)}">−</button>
+              <span class="qty-number">${count}</span>
+              <button class="qty-button" type="button" data-action="increment" data-item-id="${escapeHtml(id)}" aria-label="Add one ${escapeHtml(item.name)}">＋</button>
+            </div>
+          </div>`;
+        }).join("")}</div>`;
+      }
+
+      function renderTotals(totals) {
+        if (!totals.length) {
+          totalsContent.innerHTML = '<div class="totals-empty">Combined totals for all your tradable items will appear here.</div>';
+          return;
+        }
+        totalsContent.innerHTML = `<div class="table-wrap"><table class="totals-table">
+          <thead><tr><th>Item</th><th>Accounts</th><th>Total</th></tr></thead>
+          <tbody>${totals.map(([id, info]) => {
+            const item = getItem(id);
+            return `<tr>
+              <td><span style="display:inline-flex;align-items:center;gap:8px"><span aria-hidden="true">${item.emoji}</span><span>${escapeHtml(item.name)}<small style="display:block;margin:3px 0 0 26px;color:var(--muted)">${escapeHtml(item.category)}</small></span></span></td>
+              <td><div class="account-chips">${info.accounts.map(entry => `<span class="chip">${escapeHtml(entry.name)} <b>×${entry.count}</b></span>`).join("")}</div></td>
+              <td class="total-count">${info.count}</td>
+            </tr>`;
+          }).join("")}</tbody>
+        </table></div>`;
+      }
+
+      function showToast(message) {
+        toast.textContent = message;
+        toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove("show"), 2600);
+      }
+
+      function openAccountDialog(account) {
+        editingAccountId = account ? account.id : null;
+        document.getElementById("account-dialog-title").textContent = account ? "Rename account" : "Add an account";
+        document.getElementById("account-submit").textContent = account ? "Save name" : "Add account";
+        accountNameInput.value = account ? account.name : "";
+        accountDialog.showModal();
+        accountNameInput.focus();
+      }
+
+      function openItemDialog() {
+        const account = selectedAccount();
+        if (!account) return;
+        document.getElementById("item-dialog-description").textContent = `Add an item to ${account.name}'s inventory.`;
+        const categories = ["Physical fruit", "Permanent fruit", "Game pass"];
+        itemSelect.innerHTML = categories.map(category => {
+          const options = builtInItems.filter(item => item.category === category)
+            .map(item => `<option value="${escapeHtml(item.id)}">${escapeHtml(item.name)}</option>`).join("");
+          return `<optgroup label="${category}">${options}</optgroup>`;
+        }).join("") + '<option value="custom">Other tradable item…</option>';
+        itemForm.reset();
+        customItemField.hidden = true;
+        customItemName.required = false;
+        customItemName.value = "";
+        document.getElementById("item-quantity-input").value = "1";
+        itemDialog.showModal();
+      }
+
+      document.getElementById("add-account-top").addEventListener("click", () => openAccountDialog(null));
+      document.getElementById("add-account-inline").addEventListener("click", () => openAccountDialog(null));
+      document.getElementById("add-item-button").addEventListener("click", openItemDialog);
+      document.querySelectorAll("[data-close]").forEach(button => button.addEventListener("click", () => document.getElementById(button.dataset.close).close()));
+
+      itemSelect.addEventListener("change", () => {
+        const isCustom = itemSelect.value === "custom";
+        customItemField.hidden = !isCustom;
+        customItemName.required = isCustom;
+        if (isCustom) customItemName.focus();
+      });
+
+      accountForm.addEventListener("submit", event => {
+        event.preventDefault();
+        const name = accountNameInput.value.trim();
+        if (!name) return;
+        if (editingAccountId) {
+          const account = state.accounts.find(item => item.id === editingAccountId);
+          if (account) account.name = name;
+          showToast("Account renamed.");
+        } else {
+          const account = { id: crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`, name, inventory: {} };
+          state.accounts.push(account);
+          state.selectedId = account.id;
+          showToast("Account added.");
+        }
+        accountDialog.close();
+        render();
+      });
+
+      itemForm.addEventListener("submit", event => {
+        event.preventDefault();
+        const account = selectedAccount();
+        const quantity = Number(document.getElementById("item-quantity-input").value);
+        if (!account) return;
+        if (!Number.isSafeInteger(quantity) || quantity < 1 || quantity > 9999) {
+          showToast("Enter a quantity from 1 to 9,999.");
+          return;
+        }
+        let item;
+        if (itemSelect.value === "custom") {
+          const name = customItemName.value.trim();
+          if (!name) {
+            showToast("Enter a name for the custom item.");
+            return;
+          }
+          const id = `custom:${name.toLocaleLowerCase()}`;
+          item = getItem(id) || { id, name, category: "Other tradable", emoji: "📦", detail: "Custom item" };
+        } else {
+          item = getItem(itemSelect.value);
+        }
+        if (!item) {
+          showToast("Choose a valid tradable item.");
+          return;
+        }
+        const updated = (account.inventory[item.id] || 0) + quantity;
+        if (!Number.isSafeInteger(updated)) {
+          showToast("That quantity is too large.");
+          return;
+        }
+        if (item.category === "Other tradable" && !state.customItems.some(existing => existing.id === item.id)) {
+          state.customItems.push(item);
+        }
+        account.inventory[item.id] = updated;
+        itemDialog.close();
+        render();
+        showToast(`Added ${quantity} × ${item.name}.`);
+      });
+
+      document.addEventListener("click", event => {
+        const target = event.target.closest("[data-action], [data-select-account]");
+        if (!target) return;
+        if (target.dataset.selectAccount) {
+          if (event.target.closest(".account-actions")) return;
+          state.selectedId = target.dataset.selectAccount;
+          render();
+          return;
+        }
+        const action = target.dataset.action;
+        const id = target.dataset.id;
+        if (action === "add-account") openAccountDialog(null);
+        if (action === "add-item") openItemDialog();
+        if (action === "edit-account") {
+          const account = state.accounts.find(item => item.id === id);
+          if (account) openAccountDialog(account);
+        }
+        if (action === "delete-account") {
+          const account = state.accounts.find(item => item.id === id);
+          if (!account || !window.confirm(`Delete "${account.name}" and its inventory? This can't be undone.`)) return;
+          state.accounts = state.accounts.filter(item => item.id !== id);
+          if (state.selectedId === id) state.selectedId = state.accounts[0] ? state.accounts[0].id : null;
+          render();
+          showToast("Account deleted.");
+        }
+        if (action === "increment" || action === "decrement") {
+          const account = selectedAccount();
+          const id = target.dataset.itemId;
+          if (!account || !getItem(id)) return;
+          const next = (account.inventory[id] || 0) + (action === "increment" ? 1 : -1);
+          if (next > 0) account.inventory[id] = next;
+          else delete account.inventory[id];
+          render();
+        }
+      });
+
+      document.addEventListener("keydown", event => {
+        if ((event.key === "Enter" || event.key === " ") && event.target.matches("[data-select-account]")) {
+          event.preventDefault();
+          event.target.click();
+        }
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>
